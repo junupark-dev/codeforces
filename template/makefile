@@ -13,7 +13,7 @@ clean:
 endif
 ifeq ($(OS), Darwin)
 make: main.cpp
-	g++ -g -std=c++20 main.cpp
+	g++-16 -g -std=c++20 main.cpp
 test: make
 	./a.out < input > result
 	diff result output
