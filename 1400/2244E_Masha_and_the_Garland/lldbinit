@@ -1,0 +1,4 @@
+target create "./a.out"
+breakpoint set -f main.cpp -l 21 -c 't==1'
+process launch -i ./input
+breakpoint set -f main.cpp -l 38 -c 'l==3'
