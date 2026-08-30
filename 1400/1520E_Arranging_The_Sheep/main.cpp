@@ -27,42 +27,18 @@ void solve() {
 	cin >> n;
 	string s;
 	cin >> s;
-	int i, first = -1, last = -1, count = 0;
-	vector<int> pos, left, right;
+	int i, count = 0, moves = 0, result = 0, total = 0;
 	for (i = 0; i < n; ++i) {
-		if (s[i] == '*') {
-			pos.EB(i);
-		} else {
-			left.EB(pos.size());
+		total += (s[i] == '*');
+	}
+	i = 0;
+	while (count < total / 2) {
+		count += (s[i] == '*');
+		if (s[i] == '.') {
+			moves += count;
 		}
 	}
-	for (auto e : left) {
-		right.EB(pos.size() - e);
+	while (s[i] == '.') {
+		++i;
 	}
-
-
-
-
-	for (i = 0; i < n; ++i) {
-		if (first == -1 && s[i] == '*') {
-			first = i;
-		}
-		if (first >= 0 && s[i] == '.') {
-			left.EB(count);
-		}
-		if (s[i] == '*') {
-			last = i;
-			++count;
-		}
-	}
-	if (count < 2) {
-		cout << 0 << '\n';
-		return;
-	}
-	ll l = 0, r = 0;
-	for (auto e : left) {
-		l += e;
-		r += count - e;
-	}
-	cout << min(l, r) << '\n';
 }
