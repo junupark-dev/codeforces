@@ -29,28 +29,30 @@ void solve() {
   for (int i = 1; i <=n; ++i) { cin >> b[i]; }
   vector<ll> a(b);
   sort(b.begin()+1, b.end());
-  vector<ll> result;
-  result.reserve(n+1);
-  result.EB(0);
-  int pi = 1;
+  int pi = 1, prev = 0;
   int i;
+
+  unordered_map<ll, int> map;
   for (i = 2; i <=n; ++i) {
     if (b[i] == b[i-1]) { continue; }
-    if (b[i] - b[pi] % (i-pi)) {
+    if ((b[i] - b[pi]) % (i-pi)) {
       cout << -1 << endl;
       return;
     }
+      if
     for (int j = 0; j < i - pi; ++j) {
-      result.emplace_back((b[i] - b[pi]) / (i-pi));
+      map[b[pi]] = ((b[i] - b[pi]) / (i-pi));
+      if (map[b[pi]] <= prev) {
+        cout << -1 << endl;
+        return;
+      }
+      prev = map[b[pi]];
     }
     pi = i;
   }
-  int back = result.back(), temp = n - result.size() + 1;
-  for (i = 0; i < temp; ++i) {
-    result.emplace_back(back+1);
+  map[b.back()] = prev+1;
+  for (i = 1; i < n; ++i) {
+    cout << map[a[i]] << ' ';
   }
-  for (i = 1; i <=n; ++i) {
-    cout << result[i] << ' ';
-  }
-  cout << endl;
+  cout << map[a[n]] << endl;
 }
