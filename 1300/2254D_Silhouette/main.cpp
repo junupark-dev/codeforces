@@ -22,37 +22,58 @@ int main() {
   return 0;
 }
 
+struct custom_hash {
+    static uint64_t splitmix64(uint64_t x) {
+        // http://xorshift.di.unimi.it/splitmix64.c
+        x += 0x9e3779b97f4a7c15;
+        x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9;
+        x = (x ^ (x >> 27)) * 0x94d049bb133111eb;
+        return x ^ (x >> 31);
+    }
+
+    size_t operator()(uint64_t x) const {
+        // Generates a random seed once per program execution
+        static const uint64_t FIXED_RANDOM = chrono::steady_clock::now().time_since_epoch().count();
+        return splitmix64(x + FIXED_RANDOM);
+    }
+};
+
 void solve() {
   int n;
   cin >> n;
   vector<ll> b(n+1);
   for (int i = 1; i <=n; ++i) { cin >> b[i]; }
+  if (n == 1) {
+    cout << (b[1] ? -1 : 1) << endl;
+    return;
+  }
   vector<ll> a(b);
   sort(b.begin()+1, b.end());
-  int pi = 1, prev = 0;
+  int prev= 1, preprev = 0;
   int i;
+  unordered_map<ll, ll, custom_hash> m;
+  if (b[1]) {
+    cout << -1 << endl;
+    return;
+  }
 
-  unordered_map<ll, int> map;
   for (i = 2; i <=n; ++i) {
     if (b[i] == b[i-1]) { continue; }
-    if ((b[i] - b[pi]) % (i-pi)) {
+    if ((b[i] - b[prev]) % (i-prev)) {
       cout << -1 << endl;
       return;
     }
-      if
-    for (int j = 0; j < i - pi; ++j) {
-      map[b[pi]] = ((b[i] - b[pi]) / (i-pi));
-      if (map[b[pi]] <= prev) {
-        cout << -1 << endl;
-        return;
-      }
-      prev = map[b[pi]];
+    m[b[prev]] = ((b[i] - b[prev]) / (i-prev));
+    if (preprev && m[b[prev]] <= m[b[preprev]]) {
+      cout << -1 << endl;
+      return;
     }
-    pi = i;
+    preprev = prev;
+    prev = i;
   }
-  map[b.back()] = prev+1;
+  m[b.back()] = m[b[preprev]]+1;
   for (i = 1; i < n; ++i) {
-    cout << map[a[i]] << ' ';
+    cout << m[a[i]] << ' ';
   }
-  cout << map[a[n]] << endl;
+  cout << m[a[n]] << endl;
 }
